@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Live — Transformation Arena Mukono</title>
+<meta name="description" content="Transformation Arena Mukono — Creating a mark that can never be erased.">
+<meta name="theme-color" content="#1a0b2e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+<!-- NAV -->
+<header id="topnav">
+  <a href="index.html" class="brand" >
+    <img src="IMG_LOGO" alt="Transformation Arena Mukono logo" style="width:42px;height:42px;object-fit:contain;">
+    <span>Transformation Arena<small>Mukono</small></span>
+  </a>
+  <nav id="navlinks">
+    <a href="index.html" >Home</a>
+    <a href="about.html" >About</a>
+    <a href="devotions.html" >Devotions</a>
+    <a href="bible.html" >Bible</a>
+    <a href="sermons.html" >Sermons</a>
+    <a href="events.html" >Events</a>
+    <a href="gallery.html" >Gallery</a>
+    <a href="giving.html" >Giving</a>
+    <a href="contact.html" >Contact</a>
+  </nav>
+  <div class="nav-actions">
+    <button class="icon-btn" onclick="toggleSearch()" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+    <button class="icon-btn" onclick="toggleTheme()" aria-label="Toggle theme"><i class="fa-solid fa-circle-half-stroke"></i></button>
+    <button class="btn btn-gold btn-sm" onclick="goPage('giving')" style="display:none" id="giveBtnDesktop">Give</button>
+    <button class="icon-btn" id="hamburger" onclick="document.getElementById('mobilemenu').classList.add('open')" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
+  </div>
+</header>
+
+<div id="mobilemenu">
+  <button class="close-mm" onclick="document.getElementById('mobilemenu').classList.remove('open')" aria-label="Close menu"><i class="fa-solid fa-xmark"></i></button>
+  <nav>
+    <a href="index.html" >Home</a>
+    <a href="about.html" >About Us</a>
+    <a href="pastor.html" >Our Pastor</a>
+    <a href="ministries.html" >Ministries</a>
+    <a href="devotions.html" >Daily Devotions</a>
+    <a href="bible.html" >Read The Bible</a>
+    <a href="sermons.html" >Sermons</a>
+    <a href="events.html" >Events</a>
+    <a href="gallery.html" >Gallery</a>
+    <a href="testimonies.html" >Testimonies</a>
+    <a href="prayer.html" >Prayer Requests</a>
+    <a href="giving.html" >Giving</a>
+    <a href="faq.html" >FAQ</a>
+    <a href="contact.html" >Contact / Visit</a>
+  </nav>
+</div>
+
+<!-- SEARCH OVERLAY -->
+<div id="searchOverlay" style="position:fixed;inset:0;z-index:800;background:rgba(8,4,16,0.96);display:none;align-items:flex-start;justify-content:center;padding:100px 24px;">
+  <div style="max-width:640px;width:100%;">
+    <div class="searchbar">
+      <input type="text" id="searchInput" placeholder="Search sermons, devotions, events..." autocomplete="off" style="padding:18px 20px;border-radius:14px;border:1px solid var(--gold-dim);background:rgba(255,255,255,.06);color:#fff;font-size:16px;">
+      <button class="btn btn-gold" onclick="toggleSearch()">Close</button>
+    </div>
+    <div id="searchResults" style="margin-top:20px;display:flex;flex-direction:column;gap:10px;"></div>
+  </div>
+</div>
+<main id="main">
+<section class="page active" id="page-live">
+  <div class="pagehead"><div class="container"><div class="breadcrumb">Home / <b>Live Streaming</b></div><span class="eyebrow">Right Now</span><h1 style="font-family:var(--font-display); font-style:italic; font-size:clamp(36px,6vw,64px);">Live <b style="font-style:normal;color:var(--gold);">Streaming</b></h1><div class="mark"></div></div></div>
+  <div class="section" style="padding-top:0;">
+    <div class="container">
+      <div class="card center" style="padding:70px 30px;">
+        <i class="fa-solid fa-satellite-dish" style="font-size:40px;color:var(--gold);"></i>
+        <h2 style="margin:18px 0 10px;">We're offline right now</h2>
+        <p>Next live service: <b id="liveNextTime" style="color:var(--gold-light);"></b>. Join us Sundays at 9:00 AM (EAT) on YouTube or Facebook Live.</p>
+        <div class="actions center mt" style="justify-content:center;">
+          <a class="btn btn-gold" data-social="youtube" href="#" target="_blank" rel="noopener"><i class="fa-brands fa-youtube"></i> YouTube Channel</a>
+          <a class="btn btn-ghost" data-social="facebook" href="#" target="_blank" rel="noopener"><i class="fa-brands fa-facebook"></i> Facebook Page</a>
+        </div>
+      </div>
+      <div class="section-head center mt"><span class="eyebrow">Catch Up</span><h2>Previous <b>Streams</b></h2></div>
+      <div class="grid g3" id="pastStreams"></div>
+    </div>
+  </div>
+</section>
+</main>
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div>
+        <div class="brand" style="color:#fff;"><img src="IMG_LOGO" alt="Transformation Arena Mukono logo" style="width:42px;height:42px;object-fit:contain;"><span>Transformation Arena<small>Mukono</small></span></div>
+        <p style="color:rgba(255,255,255,.6); margin:18px 0; max-width:280px;">Creating a mark that can never be erased — one transformed life at a time.</p>
+        <div class="social-row">
+          <a href="#" data-social="facebook" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+          <a href="#" data-social="youtube" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+          <a href="#" data-social="instagram" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+          <a href="#" data-social="tiktok" target="_blank" rel="noopener" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+          <a href="#" data-social="x" target="_blank" rel="noopener" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>
+          <a href="#" data-social="whatsapp" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+        </div>
+      </div>
+      <div>
+        <h5>Quick Links</h5>
+        <ul>
+          <li><a href="about.html" >About Us</a></li>
+          <li><a href="sermons.html" >Sermons</a></li>
+          <li><a href="events.html" >Events</a></li>
+          <li><a href="giving.html" >Giving</a></li>
+          <li><a href="faq.html" >FAQ</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Latest Events</h5>
+        <ul id="footEvents"></ul>
+      </div>
+      <div>
+        <h5>Contact</h5>
+        <ul>
+          <li><i class="fa-solid fa-location-dot"></i> Mukono, Uganda</li>
+          <li><i class="fa-brands fa-whatsapp"></i> 0782 334 461</li>
+          <li><i class="fa-solid fa-hand-holding-heart"></i> 0762 492 141</li>
+        </ul>
+        <button class="icon-btn" style="margin-top:10px;" onclick="openAdmin()" title="Admin"><i class="fa-solid fa-lock"></i></button>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year"></span> Transformation Arena Mukono. All rights reserved.</span>
+      <span><a href="privacy.html" >Privacy Policy</a> &nbsp;·&nbsp; <a href="terms.html" >Terms</a></span>
+    </div>
+  </div>
+</footer>
+<!-- FLOATERS -->
+<div class="floaters">
+  <button class="fab fab-top" id="fabTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i></button>
+  <a class="fab fab-wa" data-social="whatsapp" href="#" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+</div>
+
+<!-- LIGHTBOX -->
+<div id="lightbox"><button class="lb-close" onclick="closeLightbox()"><i class="fa-solid fa-xmark"></i></button><button class="lb-nav lb-prev" onclick="lbNav(-1)"><i class="fa-solid fa-chevron-left"></i></button><img id="lbImg" src="" alt="Gallery photo"><button class="lb-nav lb-next" onclick="lbNav(1)"><i class="fa-solid fa-chevron-right"></i></button></div>
+
+<!-- MEDIA MODAL (Watch / Listen) -->
+<div id="mediaModal">
+  <div class="media-modal-box">
+    <div class="media-modal-head"><h4 id="mediaModalTitle">Now Playing</h4><button class="icon-btn" onclick="closeMediaModal()"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="media-modal-body" id="mediaModalBody"></div>
+  </div>
+</div>
+
+<!-- ADMIN GATE -->
+<div id="adminGate">
+  <div class="adminbox" id="adminLoginBox">
+    <h3 style="font-family:var(--font-display); font-style:italic; font-size:26px; color:#fff; margin-bottom:6px;">Admin Access</h3>
+    <p class="small" style="margin-bottom:20px;">Restricted to the site owner only.</p>
+    <div class="field"><label style="color:#fff;">Email</label><input type="email" id="adminEmail" placeholder="you@example.com" autocomplete="username"></div>
+    <div class="field mt"><label style="color:#fff;">Password</label><input type="password" id="adminPass" placeholder="Enter password" autocomplete="current-password" onkeydown="if(event.key==='Enter')tryAdminLogin()"></div>
+    <p class="small" id="adminLoginError" style="color:#ff8080; min-height:16px; margin-top:8px;"></p>
+    <button class="btn btn-gold mt" style="width:100%;" onclick="tryAdminLogin()">Sign In</button>
+    <button class="btn btn-ghost" style="width:100%; margin-top:10px;" onclick="closeAdmin()">Cancel</button>
+  </div>
+  <div class="adminbox" id="adminDashBox" style="display:none; max-width:900px; max-height:86vh; overflow-y:auto;">
+    <div class="flex-between" style="margin-bottom:10px;">
+      <h3 style="font-family:var(--font-display); font-style:italic; font-size:26px; color:#fff;">Admin Dashboard</h3>
+      <div style="display:flex;gap:8px;"><button class="btn btn-ghost btn-sm" onclick="adminLogout()"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button><button class="icon-btn" onclick="closeAdmin()"><i class="fa-solid fa-xmark"></i></button></div>
+    </div>
+    <div class="admin-tabs" id="adminTabs"></div>
+    <div id="adminPanels"></div>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
