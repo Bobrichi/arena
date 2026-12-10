@@ -607,6 +607,16 @@ const BIBLE_BOOKS = [
   ['1 Timothy',6],['2 Timothy',4],['Titus',3],['Philemon',1],['Hebrews',13],['James',5],['1 Peter',5],['2 Peter',3],
   ['1 John',5],['2 John',1],['3 John',1],['Jude',1],['Revelation',22]
 ];
+const SOGA_BIBLE_BOOK_IDS = {
+  'Genesis':'GEN','Exodus':'EXO','Leviticus':'LEV','Numbers':'NUM','Deuteronomy':'DEU','Joshua':'JOS','Judges':'JDG','Ruth':'RUT',
+  '1 Samuel':'1SA','2 Samuel':'2SA','1 Kings':'1KI','2 Kings':'2KI','1 Chronicles':'1CH','2 Chronicles':'2CH','Ezra':'EZR','Nehemiah':'NEH',
+  'Esther':'EST','Job':'JOB','Psalms':'PSA','Proverbs':'PRO','Ecclesiastes':'ECC','Song of Solomon':'SNG','Isaiah':'ISA','Jeremiah':'JER',
+  'Lamentations':'LAM','Ezekiel':'EZK','Daniel':'DAN','Hosea':'HOS','Joel':'JOL','Amos':'AMO','Obadiah':'OBA','Jonah':'JON','Micah':'MIC',
+  'Nahum':'NAM','Habakkuk':'HAB','Zephaniah':'ZEP','Haggai':'HAG','Zechariah':'ZEC','Malachi':'MAL','Matthew':'MAT','Mark':'MRK','Luke':'LUK',
+  'John':'JHN','Acts':'ACT','Romans':'ROM','1 Corinthians':'1CO','2 Corinthians':'2CO','Galatians':'GAL','Ephesians':'EPH','Philippians':'PHP',
+  'Colossians':'COL','1 Thessalonians':'1TH','2 Thessalonians':'2TH','1 Timothy':'1TI','2 Timothy':'2TI','Titus':'TIT','Philemon':'PHM',
+  'Hebrews':'HEB','James':'JAS','1 Peter':'1PE','2 Peter':'2PE','1 John':'1JN','2 John':'2JN','3 John':'3JN','Jude':'JUD','Revelation':'REV'
+};
 let bibleState = { book:'John', chapter:3, version:'web' };
 function initBibleReader(){
   const bookSel = document.getElementById('bibleBookSelect');
@@ -640,12 +650,43 @@ function bibleChapterStep(dir){
   document.getElementById('bibleChapterSelect').value = ch;
   loadBibleChapter();
 }
-async function loadBibleChapter(){
+function sogaBibleUrl(book, chapter, verse){
+  const bookId = SOGA_BIBLE_BOOK_IDS[book];
+  if(!bookId) throw new Error(`Unsupported Lusoga Bible book: ${book}`);
+  return `https://www.bible.com/bible/1256/${bookId}.${chapter}${verse ? `.${verse}` : ''}.SOG`;
+}
+function parseBibleReference(reference){
+  const match = reference.trim().match(/^(.+?)\s+(\d+)(?::(\d+)(?:-\d+)?)?$/);
+  if(!match) return null;
+  const enteredBook = match[1].toLowerCase().replace(/\s+/g,' ');
+  const book = BIBLE_BOOKS.find(item => item[0].toLowerCase() === enteredBook ||
+    (item[0] === 'Psalms' && enteredBook === 'psalm'));
+  if(!book) return null;
+  const chapter = Number(match[2]);
+  const verse = match[3] ? Number(match[3]) : null;
+  if(chapter < 1 || chapter > book[1] || (verse !== null && verse < 1)) return null;
+  return {book:book[0], chapter, verse};
+}
+function renderSogaBibleLink(verse){
+  const ref = `${bibleState.book} ${bibleState.chapter}${verse ? `:${verse}` : ''}`;
+  const url = sogaBibleUrl(bibleState.book, bibleState.chapter, verse);
+  document.getElementById('bibleReaderBox').innerHTML = `
+    <span class="tag">Lusoga · SOG</span>
+    <h2>${ref}</h2>
+    <p class="mt">Read <b>Baibuli Ekibono kya Katonda 2014</b>, published by the Bible Society of Uganda.</p>
+    <a class="btn btn-gold mt" href="${url}" target="_blank" rel="noopener noreferrer">Read Lusoga on Bible.com <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+    <p class="small mt">The text opens on Bible.com, the translation’s official online reader.</p>`;
+}
+async function loadBibleChapter(sogaVerse){
   bibleState.book = document.getElementById('bibleBookSelect').value;
   bibleState.chapter = Number(document.getElementById('bibleChapterSelect').value);
   bibleState.version = document.getElementById('bibleVersionSelect').value;
   localStorage.setItem('tam_bible_state', JSON.stringify(bibleState));
   const box = document.getElementById('bibleReaderBox');
+  if(bibleState.version === 'sog'){
+    renderSogaBibleLink(sogaVerse);
+    return;
+  }
   box.innerHTML = '<p class="center small">Loading Scripture…</p>';
   try{
     const ref = `${bibleState.book} ${bibleState.chapter}`;
@@ -699,6 +740,20 @@ async function goToBibleRef(){
   const q = document.getElementById('bibleRefInput').value.trim();
   if(!q) return;
   const box = document.getElementById('bibleReaderBox');
+  if(document.getElementById('bibleVersionSelect').value === 'sog'){
+    const parsed = parseBibleReference(q);
+    if(!parsed){
+      box.innerHTML = '<div class="media-empty"><i class="fa-solid fa-magnifying-glass"></i><p>Couldn’t read that reference. Try a book and chapter such as “John 3” or “Psalm 23”.</p></div>';
+      return;
+    }
+    bibleState.book = parsed.book;
+    bibleState.chapter = parsed.chapter;
+    document.getElementById('bibleBookSelect').value = parsed.book;
+    populateChapterSelect();
+    document.getElementById('bibleChapterSelect').value = parsed.chapter;
+    await loadBibleChapter(parsed.verse);
+    return;
+  }
   box.innerHTML = '<p class="center small">Loading Scripture…</p>';
   try{
     const res = await fetch(`https://bible-api.com/${encodeURIComponent(q)}?translation=${bibleState.version}`);
@@ -717,6 +772,10 @@ async function goToBibleRef(){
   }
 }
 function toggleBibleTTS(){
+  if(bibleState.version === 'sog'){
+    window.open(`${sogaBibleUrl(bibleState.book, bibleState.chapter)}#listen`, '_blank', 'noopener');
+    return;
+  }
   if(!('speechSynthesis' in window)){ showToast('Text-to-speech not supported on this device'); return; }
   if(speechSynthesis.speaking){ speechSynthesis.cancel(); return; }
   const text = document.getElementById('bibleReaderBox').innerText;
