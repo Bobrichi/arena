@@ -41,7 +41,8 @@ function defaultDB(){
       {id:1,title:"Transformation Arena Night Of Worship",date:"2026-09-05T18:00",loc:"Main Auditorium",img:"worship2"},
       {id:2,title:"Youth Arena Conference",date:"2026-09-19T09:00",loc:"Main Auditorium",img:"gallery8"},
       {id:3,title:"Prayer & Fasting Week Kickoff",date:"2026-08-25T06:00",loc:"Main Auditorium",img:"worship6"},
-      {id:"summit-ed4",title:"THE TRANSFORMATION SUMMIT ED4",date:"2027-01-11T00:00",endDate:"2027-01-17T23:59",loc:"Transformation Arena Mukono",img:"worship2"}
+      {id:"kids-sunday-2026",title:"MIGHT KIDS SUNDAY",date:"2026-12-20T00:00",allDay:true,loc:"Transformation Arena Mukono",img:"images/kids.jpg"},
+      {id:"summit-ed4",title:"THE TRANSFORMATION SUMMIT ED4",date:"2027-01-11T00:00",endDate:"2027-01-17T23:59",loc:"Transformation Arena Mukono",img:"images/summit.jpg"}
     ],
     gallery:["hero1","hero2","worship1","worship2","worship3","worship4","worship5","worship6","gallery1","gallery2","gallery3","gallery4","gallery5","gallery6","gallery7","gallery8","gallery9","gallery10","pastor1"],
     testimonies:[
@@ -70,8 +71,8 @@ function defaultDB(){
     social:{
       facebook:"https://www.facebook.com/LydiaAkuwa",
       facebookLabel:"Facebook (Apostle Lydia Akuwa)",
-      youtube:"https://www.youtube.com/@TransformationArenaMukono",
-      tiktok:"https://www.tiktok.com/@transformationarenamukono",
+      youtube:"https://youtube.com/@transformationarena-k3u?si=SFBspZLeAOVeev7p",
+      tiktok:"https://www.tiktok.com/@glory.worship.cen?_r=1&_t=ZS-9C7PbOkgpOf",
       instagram:"https://www.instagram.com/transformationarenamukono",
       x:"https://x.com/TAMukono",
       whatsapp:"256782334461"
@@ -79,11 +80,70 @@ function defaultDB(){
   };
 }
 let DB = JSON.parse(localStorage.getItem(DB_KEY) || 'null') || defaultDB();
+const LEGACY_GALLERY_SERVICE_DATES = ['2026-08-23','2026-09-06','2026-09-20','2026-10-04','2026-10-18'];
+const THANKSGIVING_GALLERY_IMAGES = [
+  'IMG-20261206-WA0045.jpg','IMG-20261206-WA0046.jpg','IMG-20261206-WA0047.jpg',
+  'IMG-20261206-WA0049.jpg','IMG-20261206-WA0052.jpg','IMG-20261206-WA0053.jpg',
+  'IMG-20261206-WA0056.jpg','IMG-20261206-WA0064.jpg','IMG-20261206-WA0067.jpg',
+  'IMG-20261206-WA0068.jpg','IMG-20261206-WA0069.jpg','IMG-20261206-WA0071.jpg',
+  'IMG-20261206-WA0077.jpg','IMG-20261206-WA0079.jpg','IMG-20261206-WA0080.jpg',
+  'IMG-20261206-WA0081.jpg','IMG-20261206-WA0082.jpg','IMG-20261206-WA0090.jpg'
+];
+let galleryDataChanged = false;
+if(!Array.isArray(DB.gallery)){
+  DB.gallery = defaultDB().gallery.map((image,index)=>({
+    image,
+    date:LEGACY_GALLERY_SERVICE_DATES[Math.min(Math.floor(index/4),LEGACY_GALLERY_SERVICE_DATES.length-1)]
+  }));
+  galleryDataChanged = true;
+}else{
+  DB.gallery = DB.gallery.map((item,index)=>{
+    const assignedDate = LEGACY_GALLERY_SERVICE_DATES[Math.min(Math.floor(index/4),LEGACY_GALLERY_SERVICE_DATES.length-1)];
+    if(typeof item==='string'){
+      galleryDataChanged = true;
+      return {image:item,date:assignedDate};
+    }
+    if(item && typeof item==='object' && typeof item.image==='string'){
+      const date = typeof item.date==='string' && item.date ? item.date : assignedDate;
+      if(date!==item.date) galleryDataChanged = true;
+      return {image:item.image,date,title:typeof item.title==='string' ? item.title : ''};
+    }
+    galleryDataChanged = true;
+    return null;
+  }).filter(Boolean);
+}
+THANKSGIVING_GALLERY_IMAGES.forEach(filename=>{
+  const image = `images/${filename}`;
+  if(!DB.gallery.some(item=>(typeof item==='string' ? item : item.image)===image)){
+    DB.gallery.push({image,date:'2026-12-06',title:'THANKSGIVING SERVICE 2026'});
+    galleryDataChanged = true;
+  }
+});
+if(galleryDataChanged) saveDB();
+let socialLinksChanged = false;
+if(DB.social && DB.social.youtube === 'https://www.youtube.com/@TransformationArenaMukono'){
+  DB.social.youtube = 'https://youtube.com/@transformationarena-k3u?si=SFBspZLeAOVeev7p';
+  socialLinksChanged = true;
+}
+if(DB.social && DB.social.tiktok === 'https://www.tiktok.com/@transformationarenamukono'){
+  DB.social.tiktok = 'https://www.tiktok.com/@glory.worship.cen?_r=1&_t=ZS-9C7PbOkgpOf';
+  socialLinksChanged = true;
+}
+if(socialLinksChanged) saveDB();
 // migrate older saved DBs that predate newer fields
 ['schedule','downloads'].forEach(k=>{ if(!Array.isArray(DB[k])) DB[k]=defaultDB()[k]; });
 if(!Array.isArray(DB.events)) DB.events = defaultDB().events;
 if(!DB.events.some(event=>event.id==='summit-ed4')){
   DB.events.push(defaultDB().events.find(event=>event.id==='summit-ed4'));
+  saveDB();
+}
+const summitEvent = DB.events.find(event=>event.id==='summit-ed4');
+if(summitEvent && summitEvent.img!=='images/summit.jpg'){
+  summitEvent.img = 'images/summit.jpg';
+  saveDB();
+}
+if(!DB.events.some(event=>event.id==='kids-sunday-2026')){
+  DB.events.push(defaultDB().events.find(event=>event.id==='kids-sunday-2026'));
   saveDB();
 }
 let scheduleChanged = false;
@@ -263,11 +323,14 @@ function eventRow(e){
   const dateLabel = e.endDate
     ? `${d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})} – ${new Date(e.endDate).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}`
     : `${d.getDate()} ${d.toLocaleString('en',{month:'short'})}`;
-  const timeLabel = e.endDate ? dateLabel : `${d.toLocaleString('en',{month:'long'})} · ${d.toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'})}`;
+  const timeLabel = e.endDate ? dateLabel : e.allDay
+    ? d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})
+    : `${d.toLocaleString('en',{month:'long'})} · ${d.toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'})}`;
   return `<div class="event-row reveal in">
+    ${e.img ? `<img class="event-thumb" src="${resolveImg(e.img)}" alt="${e.title}">` : ''}
     <div class="event-date"><strong>${e.endDate ? `${d.getDate()}–${new Date(e.endDate).getDate()}` : d.getDate()}</strong><span>${d.toLocaleString('en',{month:'short'})}</span></div>
     <div style="flex:1;"><h4 style="font-style:italic;">${e.title}</h4><p class="small"><i class="fa-solid fa-calendar"></i> ${timeLabel} · <i class="fa-solid fa-location-dot"></i> ${e.loc}</p></div>
-    <button class="btn btn-ghost btn-sm" onclick="addToCalendar('${e.title}','${e.date}','${e.endDate || ''}')"><i class="fa-solid fa-calendar-plus"></i></button>
+    <button class="btn btn-ghost btn-sm" onclick="addToCalendar('${e.title}','${e.date}','${e.endDate || ''}',${Boolean(e.allDay)})"><i class="fa-solid fa-calendar-plus"></i></button>
     <button class="btn btn-gold btn-sm" onclick="shareEvent('${e.title.replace(/'/g,"")}')"><i class="fa-solid fa-share-nodes"></i></button>
   </div>`;
 }
@@ -297,11 +360,13 @@ function renderCountdown(evt){
   }
   tick(); countdownTimer = setInterval(tick,1000);
 }
-function addToCalendar(title,date,endDate){
+function addToCalendar(title,date,endDate,allDay){
   const dt = new Date(date);
-  const end = endDate ? new Date(endDate) : new Date(dt.getTime()+2*3600000);
+  const end = endDate ? new Date(endDate) : allDay ? new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()+1) : new Date(dt.getTime()+2*3600000);
   const fmt = d => d.toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
-  const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${fmt(dt)}/${fmt(end)}&location=${encodeURIComponent('Transformation Arena Mukono')}`;
+  const fmtDate = d => `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+  const dates = allDay ? `${fmtDate(dt)}/${fmtDate(end)}` : `${fmt(dt)}/${fmt(end)}`;
+  const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${dates}&location=${encodeURIComponent('Transformation Arena Mukono')}`;
   window.open(url,'_blank');
 }
 function shareEvent(title){
@@ -310,20 +375,74 @@ function shareEvent(title){
   else { navigator.clipboard.writeText(text); showToast('Event details copied'); }
 }
 
-function galleryItem(key){ return `<div class="m-item reveal in" onclick="openLightbox('${key}')"><img loading="lazy" src="${resolveImg(key)}" alt="Gallery photo"></div>`; }
+function galleryImage(item){ return typeof item==='string' ? item : item.image; }
+function galleryDate(item){ return typeof item==='string' ? '' : item.date || ''; }
+function galleryTitle(item){ return typeof item==='string' ? '' : item.title || ''; }
+function galleryItem(item,index){ return `<div class="m-item reveal in" onclick="openLightbox(${index})"><img loading="lazy" src="${resolveImg(galleryImage(item))}" alt="Church service photo"></div>`; }
+function galleryAlbumCard(album,index){
+  const {date,title,photos} = album;
+  const dateLabel = title && date ? serviceDateLabel(date) : date ? 'Church Service' : 'Archive';
+  const albumTitle = title || (date ? serviceDateLabel(date) : 'Date not recorded');
+  const cover = resolveImg(galleryImage(photos[0].item));
+  return `<button type="button" class="gallery-album-card" onclick="openGalleryAlbum(${index})"><span class="gallery-album-cover"><img loading="lazy" src="${cover}" alt=""><span class="gallery-album-open"><i class="fa-solid fa-folder-open"></i> Open album</span></span><span class="gallery-album-info"><span class="gallery-album-meta"><span class="eyebrow">${dateLabel}</span><span class="gallery-group-count"><i class="fa-solid fa-images"></i>${photos.length}</span></span><span class="gallery-album-title">${albumTitle}</span></span></button>`;
+}
+function serviceDateLabel(date){
+  const serviceDate = new Date(`${date}T00:00:00`);
+  const day = serviceDate.getDate();
+  const ordinal = day%100>=11 && day%100<=13 ? 'TH' : ({1:'ST',2:'ND',3:'RD'}[day%10] || 'TH');
+  const weekday = serviceDate.toLocaleDateString('en-GB',{weekday:'long'}).toUpperCase();
+  const month = serviceDate.toLocaleDateString('en-GB',{month:'long'}).toUpperCase();
+  return `${weekday}, ${day}${ordinal} ${month} ${serviceDate.getFullYear()}, SUNDAY SERVICE`;
+}
+let galleryAlbums = [];
 function renderGallery(){
-  document.getElementById('homeGallery') && (document.getElementById('homeGallery').innerHTML = DB.gallery.slice(0,8).map(galleryItem).join(''));
-  document.getElementById('fullGallery') && (document.getElementById('fullGallery').innerHTML = DB.gallery.map(galleryItem).join(''));
+  const homeGallery = document.getElementById('homeGallery');
+  if(homeGallery) homeGallery.innerHTML = DB.gallery.slice(0,8).map((item,index)=>galleryItem(item,index)).join('');
+  const fullGallery = document.getElementById('fullGallery');
+  if(!fullGallery) return;
+  const totalLabel = document.getElementById('galleryPhotoCount');
+  if(totalLabel) totalLabel.textContent = `${DB.gallery.length} ${DB.gallery.length===1 ? 'photo' : 'photos'}`;
+  const groups = new Map();
+  DB.gallery.forEach((item,index)=>{
+    const date = galleryDate(item);
+    const key = JSON.stringify([date,galleryTitle(item)]);
+    if(!groups.has(key)) groups.set(key,[]);
+    groups.get(key).push({item,index});
+  });
+  const sortedGroups = [...groups.entries()].sort(([keyA],[keyB])=>{
+    const [dateA] = JSON.parse(keyA), [dateB] = JSON.parse(keyB);
+    if(!dateA) return 1;
+    if(!dateB) return -1;
+    return dateB.localeCompare(dateA);
+  });
+  galleryAlbums = sortedGroups.map(([key,photos])=>{
+    const [date,groupTitle] = JSON.parse(key);
+    return {date,title:groupTitle,photos};
+  });
+  fullGallery.innerHTML = `<div class="gallery-albums">${galleryAlbums.map(galleryAlbumCard).join('')}</div>`;
+}
+function openGalleryAlbum(index){
+  const album = galleryAlbums[index];
+  if(!album) return;
+  const {date,title,photos} = album;
+  const label = title && date ? serviceDateLabel(date) : date ? 'Church Service' : 'Archive';
+  const albumTitle = title || (date ? serviceDateLabel(date) : 'Date not recorded');
+  const count = `${photos.length} ${photos.length===1 ? 'photo' : 'photos'}`;
+  const totalLabel = document.getElementById('galleryPhotoCount');
+  if(totalLabel) totalLabel.textContent = count;
+  const fullGallery = document.getElementById('fullGallery');
+  fullGallery.innerHTML = `<div class="gallery-album-detail"><div class="gallery-album-detail-head"><button type="button" class="gallery-back-button" onclick="renderGallery()"><i class="fa-solid fa-arrow-left"></i> All albums</button><div class="gallery-album-detail-title"><span class="eyebrow">${label}</span><h2>${albumTitle}</h2><span class="gallery-group-count"><i class="fa-solid fa-images"></i>${count}</span></div></div><div class="masonry">${photos.map(({item,index})=>galleryItem(item,index)).join('')}</div></div>`;
+  fullGallery.scrollIntoView({behavior:'smooth',block:'start'});
 }
 let lbIndex = 0;
-function openLightbox(key){
-  lbIndex = DB.gallery.indexOf(key);
-  document.getElementById('lbImg').src = resolveImg(key);
+function openLightbox(index){
+  lbIndex = index;
+  document.getElementById('lbImg').src = resolveImg(galleryImage(DB.gallery[index]));
   document.getElementById('lightbox').classList.add('open');
 }
 function lbNav(dir){
   lbIndex = (lbIndex+dir+DB.gallery.length)%DB.gallery.length;
-  document.getElementById('lbImg').src = resolveImg(DB.gallery[lbIndex]);
+  document.getElementById('lbImg').src = resolveImg(galleryImage(DB.gallery[lbIndex]));
 }
 function closeLightbox(){ document.getElementById('lightbox').classList.remove('open'); }
 
@@ -400,19 +519,8 @@ function toYouTubeEmbed(url){
   const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{6,})/);
   return m ? `https://www.youtube.com/embed/${m[1]}` : null;
 }
-function watchSermon(id){
-  const s = DB.sermons.find(x=>x.id===id); if(!s) return;
-  document.getElementById('mediaModalTitle').textContent = s.title;
-  const body = document.getElementById('mediaModalBody');
-  if(!s.video){
-    body.innerHTML = `<div class="media-empty"><i class="fa-solid fa-video-slash"></i><p>No video has been uploaded for this sermon yet.</p>${s.audio?'<button class="btn btn-gold btn-sm mt" onclick="listenSermon('+id+')">Listen to Audio Instead</button>':''}</div>`;
-  } else if(isEmbeddableVideoUrl(s.video)){
-    const yt = toYouTubeEmbed(s.video);
-    body.innerHTML = `<div class="ratio"><iframe src="${yt || s.video}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="${s.title}"></iframe></div>`;
-  } else {
-    body.innerHTML = `<div class="ratio"><video src="${s.video}" controls autoplay></video></div>`;
-  }
-  document.getElementById('mediaModal').classList.add('open');
+function watchSermon(){
+  window.open(DB.social.youtube, '_blank', 'noopener,noreferrer');
 }
 function listenSermon(id){
   const s = DB.sermons.find(x=>x.id===id); if(!s) return;
@@ -808,8 +916,8 @@ function showAdminTab(i){
     panel.innerHTML = `<div class="admin-grid2"><input id="newDevTitle" placeholder="Devotion title"><input id="newDevVerse" placeholder='Verse e.g. "..." — John 3:16'></div><textarea id="newDevBody" placeholder="Devotion body (English)" class="mt" style="width:100%;min-height:80px;"></textarea><button class="btn btn-gold btn-sm mt" onclick="addDevotion()">Add Devotion</button><div class="mt">` +
       DEVOTIONS.map((d,idx)=>`<div class="admin-list-item"><span>${d.title} — ${d.date}</span><button onclick="DEVOTIONS.splice(${idx},1);localStorage.setItem('tam_devotions',JSON.stringify(DEVOTIONS));renderAdminDash();renderDevotionArchive();"><i class="fa-solid fa-trash"></i></button></div>`).join('') + `</div>`;
   } else if(t==='Gallery'){
-    panel.innerHTML = `<div class="field-file"><input type="file" id="newGalImg" accept="image/*" multiple><button class="btn btn-gold btn-sm" onclick="addGalleryImages()">Upload</button></div><div class="mt" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;">` +
-      DB.gallery.map((k,idx)=>`<div style="position:relative;"><img class="admin-thumb" style="width:100%;height:70px;" src="${resolveImg(k)}"><button onclick="DB.gallery.splice(${idx},1);saveDB();renderAdminDash();renderGallery();" style="position:absolute;top:2px;right:2px;background:#c0392b;color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:10px;"><i class="fa-solid fa-xmark"></i></button></div>`).join('') + `</div>`;
+    panel.innerHTML = `<p class="small" style="margin-bottom:10px;">Choose the Sunday service date for these photos. All selected images will use this date.</p><div class="field-file"><label class="small" for="newGalDate">Sunday service date</label><input type="date" id="newGalDate"><label class="small" for="newGalImg">Images</label><input type="file" id="newGalImg" accept="image/*" multiple><button class="btn btn-gold btn-sm" onclick="addGalleryImages()">Upload</button></div><div class="mt" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;">` +
+      DB.gallery.map((item,idx)=>`<div style="position:relative;text-align:center;"><img class="admin-thumb" style="width:100%;height:70px;" src="${resolveImg(galleryImage(item))}"><small>${galleryDate(item) ? fmtDate(galleryDate(item)) : 'Date not recorded'}</small><button onclick="DB.gallery.splice(${idx},1);saveDB();renderAdminDash();renderGallery();" style="position:absolute;top:2px;right:2px;background:#c0392b;color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:10px;"><i class="fa-solid fa-xmark"></i></button></div>`).join('') + `</div>`;
   } else if(t==='Downloads'){
     panel.innerHTML = `<div class="admin-grid2"><input id="newDlName" placeholder="File name"><div class="field-file"><input type="file" id="newDlFile"></div></div><button class="btn btn-gold btn-sm mt" onclick="addDownload()">Add File</button><div class="mt">` +
       DB.downloads.map((x,idx)=>`<div class="admin-list-item"><span>${x.name}</span><button onclick="DB.downloads.splice(${idx},1);saveDB();renderAdminDash();renderDownloads();"><i class="fa-solid fa-trash"></i></button></div>`).join('') + `</div>`;
@@ -876,7 +984,10 @@ function addDevotion(){
 async function addGalleryImages(){
   const files = document.getElementById('newGalImg').files;
   if(!files.length) return showToast('Choose at least one image');
-  for(const f of files){ const data = await fileToDataURL(f); const key = 'custom_'+Date.now()+Math.random().toString(36).slice(2,6); IMG[key]=data; DB.gallery.push(key); }
+  const date = document.getElementById('newGalDate').value;
+  if(!date) return showToast('Choose the church service date');
+  if(new Date(`${date}T00:00:00`).getDay()!==0) return showToast('Choose a Sunday service date');
+  for(const f of files){ const data = await fileToDataURL(f); DB.gallery.push({image:data,date}); }
   saveDB(); renderAdminDash(); renderGallery(); showToast('Gallery updated');
 }
 async function addDownload(){
@@ -925,7 +1036,6 @@ function init(){
   renderSocialLinks();
   if(document.getElementById('bibleReaderBox')) initBibleReader();
   initVideoSlideshow('#hero');
-  initVideoSlideshow('#summit-background');
   initSummitCountdown();
   observeReveals();
 }
