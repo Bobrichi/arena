@@ -709,7 +709,7 @@ footer ul a:hover{color:var(--gold-light); padding-left:4px;}
           </div>
           <div class="center">
             <div class="small" style="color:rgba(255,255,255,.6);">MOBILE MONEY / DONATION LINE</div>
-            <div class="give-number">0762 492 141</div>
+            <div class="give-number">+256 762 492 141</div>
           </div>
         </div>
       </div>
@@ -858,10 +858,7 @@ footer ul a:hover{color:var(--gold-light); padding-left:4px;}
             <h4 style="margin-bottom:14px;">Bookmarked Verses</h4>
             <div id="bibleBookmarksList" style="display:flex;flex-direction:column;gap:8px;"></div>
           </div>
-          <div class="card" style="padding:24px;">
-            <h4 style="margin-bottom:10px;">About This Reader</h4>
-            <p class="small">English translations are retrieved from a public Bible API. The Lusoga translation is provided by Bible Society of Uganda on Bible.com.</p>
-          </div>
+        
         </aside>
       </div>
     </div>
@@ -983,29 +980,21 @@ footer ul a:hover{color:var(--gold-light); padding-left:4px;}
 <section class="page" id="page-giving">
   <div class="pagehead"><div class="container"><div class="breadcrumb">Home / <b>Giving</b></div><span class="eyebrow">Sow A Seed</span><h1 style="font-family:var(--font-display); font-style:italic; font-size:clamp(36px,6vw,64px);">Giving & <b style="font-style:normal;color:var(--gold);">Partnership</b></h1><div class="mark"></div></div></div>
   <div class="section" style="padding-top:0;">
-    <div class="container split">
+    <div class="container" style="max-width:760px;">
       <div class="reveal">
         <div class="give-box">
           <span class="eyebrow">Mobile Money</span>
           <h2 style="color:#fff; margin:14px 0;">Donate <b style="color:var(--gold-light);">Instantly</b></h2>
           <p style="color:rgba(255,255,255,.7);">Send your seed, tithe, or offering directly via mobile money to the number below. A confirmation SMS from your provider serves as your receipt.</p>
-          <div class="mt"><div class="small" style="color:rgba(255,255,255,.6);">DONATION NUMBER</div><div class="give-number">0762 492 141</div></div>
+          <div class="giving-account mt">
+            <div class="giving-account-label"><i class="fa-solid fa-earth-africa" aria-hidden="true"></i> Uganda mobile money</div>
+            <div class="giving-account-number" aria-label="Donation number +256 762 492 141">
+              <span class="giving-country-code">+256</span>
+              <span class="giving-local-number">762 492 141</span>
+            </div>
+          </div>
           <button class="btn btn-gold mt" onclick="copyDonationNumber()"><i class="fa-solid fa-copy"></i> Copy Number</button>
         </div>
-        <p class="small mt">Card and online payment gateway integration (Flutterwave / Pesapal) can be connected here once merchant credentials are provisioned — the giving flow below is ready to wire up.</p>
-      </div>
-      <div class="form-card reveal">
-        <h4 style="font-size:22px; font-style:italic; margin-bottom:16px;">Log A Gift / Get A Receipt</h4>
-        <form onsubmit="return submitGiving(event)">
-          <div class="field"><label>Full Name</label><input required id="gName" type="text"></div>
-          <div class="field"><label>Email</label><input required id="gEmail" type="email"></div>
-          <div class="field"><label>Amount (UGX)</label><input required id="gAmount" type="number" min="0"></div>
-          <div class="field"><label>Purpose</label>
-            <select id="gPurpose"><option>Tithe</option><option>Offering</option><option>Missions</option><option>Building Fund</option><option>Campaign: Youth Arena Expansion</option></select>
-          </div>
-          <button class="btn btn-gold" type="submit" style="width:100%;">Generate Receipt</button>
-        </form>
-        <div id="givingHistory" class="mt"></div>
       </div>
     </div>
   </div>
@@ -1094,7 +1083,7 @@ footer ul a:hover{color:var(--gold-light); padding-left:4px;}
         <ul>
           <li><i class="fa-solid fa-location-dot"></i> Mukono, Uganda</li>
           <li><i class="fa-brands fa-whatsapp"></i> 0782 334 461</li>
-          <li><i class="fa-solid fa-hand-holding-heart"></i> 0762 492 141</li>
+          <li><i class="fa-solid fa-hand-holding-heart"></i> +256 762 492 141</li>
         </ul>
         <button class="icon-btn" style="margin-top:10px;" onclick="openAdmin()" title="Admin"><i class="fa-solid fa-lock"></i></button>
       </div>
@@ -1606,7 +1595,7 @@ function renderMinistries(){
 const FAQS = [
   {q:"What time are your Sunday services?", a:"We hold two Sunday services: the first is from 8:00 AM to 10:00 AM, and the second is from 10:00 AM to 1:00 PM."},
   {q:"How do I request prayer?", a:"Visit the Prayer Requests page and submit your request — you can mark it private if you'd like."},
-  {q:"How can I give or tithe?", a:"You can send mobile money directly to 0762 492 141, or visit the Giving page for more options."},
+  {q:"How can I give or tithe?", a:"You can send mobile money directly to +256 762 492 141, or visit the Giving page for more options."},
   {q:"Do you have programs for children and youth?", a:"Yes — Children's Church runs during both Sunday services, and Youth Arena provides a dedicated program for the next generation."},
   {q:"How do I join a ministry?", a:"Reach out via WhatsApp or the Contact page and our ministry coordinators will connect with you."}
 ];
@@ -1738,7 +1727,7 @@ function subscribeNewsletter(e){ e.preventDefault();
   const email = e.target.querySelector('input').value;
   DB.newsletter.unshift(email); saveDB(); e.target.reset(); showToast('Subscribed! Welcome to the family.'); return false;
 }
-function copyDonationNumber(){ navigator.clipboard.writeText('0762492141'); showToast('Donation number copied'); }
+function copyDonationNumber(){ navigator.clipboard.writeText('+256762492141'); showToast('Donation number copied'); }
 
 /* ---------- Bible Reader (live scripture via bible-api.com) ---------- */
 const BIBLE_BOOKS = [

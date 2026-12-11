@@ -461,7 +461,7 @@ function renderMinistries(){
 const FAQS = [
   {q:"What time are your Sunday services?", a:"We hold two Sunday services: the first is from 8:00 AM to 10:00 AM, and the second is from 10:00 AM to 1:00 PM."},
   {q:"How do I request prayer?", a:"Visit the Prayer Requests page and submit your request — you can mark it private if you'd like."},
-  {q:"How can I give or tithe?", a:"You can send mobile money directly to 0762 492 141, or visit the Giving page for more options."},
+  {q:"How can I give or tithe?", a:"You can send mobile money directly to +256 762 492 141, or visit the Giving page for more options."},
   {q:"Do you have programs for children and youth?", a:"Yes — Children's Church runs during both Sunday services, and Youth Arena provides a dedicated program for the next generation."},
   {q:"How do I join a ministry?", a:"Reach out via WhatsApp or the Contact page and our ministry coordinators will connect with you."}
 ];
@@ -593,7 +593,7 @@ function subscribeNewsletter(e){ e.preventDefault();
   const email = e.target.querySelector('input').value;
   DB.newsletter.unshift(email); saveDB(); e.target.reset(); showToast('Subscribed! Welcome to the family.'); return false;
 }
-function copyDonationNumber(){ navigator.clipboard.writeText('0762492141'); showToast('Donation number copied'); }
+function copyDonationNumber(){ navigator.clipboard.writeText('+256762492141'); showToast('Donation number copied'); }
 
 /* ---------- Bible Reader (live scripture via bible-api.com) ---------- */
 const BIBLE_BOOKS = [

@@ -73,29 +73,21 @@
 <section class="page active" id="page-giving">
   <div class="pagehead"><div class="container"><div class="breadcrumb">Home / <b>Giving</b></div><span class="eyebrow">Sow A Seed</span><h1 style="font-family:var(--font-display); font-style:italic; font-size:clamp(36px,6vw,64px);">Giving & <b style="font-style:normal;color:var(--gold);">Partnership</b></h1><div class="mark"></div></div></div>
   <div class="section" style="padding-top:0;">
-    <div class="container split">
+    <div class="container" style="max-width:760px;">
       <div class="reveal">
         <div class="give-box">
           <span class="eyebrow">Mobile Money</span>
-          <h2 style="color:#fff; margin:14px 0;">Donate <b style="color:var(--gold-light);">Instantly</b></h2>
+          <h2 style="color:#fff; margin:14px 0;">Give and <b style="color:var(--gold-light);">Partner with us</b></h2>
           <p style="color:rgba(255,255,255,.7);">Send your seed, tithe, or offering directly via mobile money to the number below. A confirmation SMS from your provider serves as your receipt.</p>
-          <div class="mt"><div class="small" style="color:rgba(255,255,255,.6);">DONATION NUMBER</div><div class="give-number">0762 492 141</div></div>
+          <div class="giving-account mt">
+            <div class="giving-account-label"><i class="fa-solid fa-earth-africa" aria-hidden="true"></i> MTN mobile money</div>
+            <div class="giving-account-number" aria-label="Donation number +256 762 492 141">
+              <span class="giving-country-code">+256</span>
+              <span class="giving-local-number">762 492 141</span>
+            </div>
+          </div>
           <button class="btn btn-gold mt" onclick="copyDonationNumber()"><i class="fa-solid fa-copy"></i> Copy Number</button>
         </div>
-        <p class="small mt">Card and online payment gateway integration (Flutterwave / Pesapal) can be connected here once merchant credentials are provisioned — the giving flow below is ready to wire up.</p>
-      </div>
-      <div class="form-card reveal">
-        <h4 style="font-size:22px; font-style:italic; margin-bottom:16px;">Log A Gift / Get A Receipt</h4>
-        <form onsubmit="return submitGiving(event)">
-          <div class="field"><label>Full Name</label><input required id="gName" type="text"></div>
-          <div class="field"><label>Email</label><input required id="gEmail" type="email"></div>
-          <div class="field"><label>Amount (UGX)</label><input required id="gAmount" type="number" min="0"></div>
-          <div class="field"><label>Purpose</label>
-            <select id="gPurpose"><option>Tithe</option><option>Offering</option><option>Missions</option><option>Building Fund</option><option>Campaign: Youth Arena Expansion</option></select>
-          </div>
-          <button class="btn btn-gold" type="submit" style="width:100%;">Generate Receipt</button>
-        </form>
-        <div id="givingHistory" class="mt"></div>
       </div>
     </div>
   </div>
@@ -136,7 +128,7 @@
         <ul>
           <li><i class="fa-solid fa-location-dot"></i> Mukono, Uganda</li>
           <li><i class="fa-brands fa-whatsapp"></i> 0782 334 461</li>
-          <li><i class="fa-solid fa-hand-holding-heart"></i> 0762 492 141</li>
+          <li><i class="fa-solid fa-hand-holding-heart"></i> +256 762 492 141</li>
         </ul>
         <button class="icon-btn" style="margin-top:10px;" onclick="openAdmin()" title="Admin"><i class="fa-solid fa-lock"></i></button>
       </div>
