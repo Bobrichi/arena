@@ -574,8 +574,12 @@ function submitTestimony(e){ e.preventDefault();
   saveDB(); renderTestimonies(); e.target.reset(); showToast('Thank you for sharing your testimony!'); return false;
 }
 function submitContact(e){ e.preventDefault();
-  DB.contacts.unshift({name:ctName.value, email:ctEmail.value, msg:ctMsg.value, date:new Date().toISOString()});
-  saveDB(); e.target.reset(); showToast('Message sent — we will respond soon'); return false;
+  const whatsappNumber = String(DB.social && DB.social.whatsapp || '').replace(/[^\d]/g,'');
+  if(!/^256\d{9}$/.test(whatsappNumber)){ showToast('WhatsApp contact number is not configured'); return false; }
+  const message = `Hello, my name is ${ctName.value.trim()}.\nEmail: ${ctEmail.value.trim()}\n\n${ctMsg.value.trim()}`;
+  window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`,'_blank','noopener,noreferrer');
+  showToast('WhatsApp opened. Review the message and tap Send.');
+  return false;
 }
 function submitCounselling(e){ e.preventDefault();
   DB.counselling.unshift({name:cName.value, contact:cContact.value, msg:cMsg.value, date:new Date().toISOString()});
